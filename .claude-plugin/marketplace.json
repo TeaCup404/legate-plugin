@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "legate",
-      "source": "./plugins/legate",
+      "source": "./",
       "description": "Hand work to your team's Legate agent from Claude Code, and turn your sessions into Playbooks for it."
     }
   ]
