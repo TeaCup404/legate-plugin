@@ -1,0 +1,28 @@
+{
+  "description": "Legate for Codex: suggest the team's Playbooks when a prompt fits one",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/bin/legate.mjs\" session-start --codex",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${PLUGIN_ROOT}/bin/legate.mjs\" prompt",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
