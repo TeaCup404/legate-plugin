@@ -1,3 +1,12 @@
+<p align="center">
+  <a href="https://legatehq.dev">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset=".github/legate-wordmark-dark.svg">
+      <img src=".github/legate-wordmark.svg" alt="Legate" width="200">
+    </picture>
+  </a>
+</p>
+
 # Legate for Claude Code and Codex
 
 Install in Claude Code:
