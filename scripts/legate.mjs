@@ -69,6 +69,10 @@ var EncounterDigest = z.object({
   areas: z.array(z.string().max(120)).max(20),
   /** MCP servers it used, such as `betterstack`. */
   connectors: z.array(z.string().max(60)).max(20),
+  /** Known command-line tools it ran, such as `aws` (see KNOWN_CLIS: nothing else is kept). */
+  clis: z.array(z.string().max(40)).max(20).optional(),
+  /** Skills it ran, by name, such as `pstack:deslop` (names only, nothing of their text). */
+  skills: z.array(z.string().max(60)).max(20).optional(),
   files_changed: z.array(z.string().max(300)).max(80),
   outcome: z.object({
     committed: z.boolean(),
@@ -245,6 +249,62 @@ function stepOf(tool, detail) {
       return "other";
   }
 }
+var KNOWN_CLIS = {
+  gh: "GitHub",
+  aws: "AWS",
+  sam: "AWS",
+  cdk: "AWS",
+  gcloud: "Google Cloud",
+  gsutil: "Google Cloud",
+  bq: "Google Cloud",
+  az: "Azure",
+  kubectl: "Kubernetes",
+  helm: "Kubernetes",
+  terraform: "Terraform",
+  tofu: "Terraform",
+  pulumi: "Pulumi",
+  docker: "Docker",
+  vercel: "Vercel",
+  netlify: "Netlify",
+  wrangler: "Cloudflare",
+  flyctl: "Fly.io",
+  fly: "Fly.io",
+  heroku: "Heroku",
+  railway: "Railway",
+  doctl: "DigitalOcean",
+  supabase: "Supabase",
+  firebase: "Firebase",
+  stripe: "Stripe",
+  "sentry-cli": "Sentry",
+  psql: "Postgres",
+  mysql: "MySQL",
+  "redis-cli": "Redis",
+  mongosh: "MongoDB",
+  snowsql: "Snowflake",
+  datadog: "Datadog",
+  "datadog-ci": "Datadog",
+  linear: "Linear",
+  jira: "Jira",
+  op: "1Password",
+  vault: "Vault",
+  ssh: "SSH"
+};
+function skillOf(tool, detail) {
+  if (tool !== "Skill" && tool !== "SlashCommand") return null;
+  const name = (detail ?? "").trim().split(/\s+/)[0].replace(/^\//, "");
+  if (!/^[\w][\w:.-]{0,59}$/.test(name)) return null;
+  if (tool === "SlashCommand" && !name.includes(":")) return null;
+  return name.toLowerCase();
+}
+function clisIn(cmd) {
+  const out = /* @__PURE__ */ new Set();
+  for (const part of cmd.split(/&&|\|\||;|\|/)) {
+    const words = part.trim().replace(/^(([A-Z_][A-Z0-9_]*=\S*)\s+)+/, "").replace(/^((sudo|time|exec|npx|bunx|pnpm\s+exec|pnpm\s+dlx)\s+)+/, "").split(/\s+/);
+    const bin = (words[0] ?? "").split("/").at(-1);
+    if (Object.hasOwn(KNOWN_CLIS, bin)) out.add(bin);
+  }
+  return [...out];
+}
 function shellStep(cmd) {
   const parts = cmd.split(/&&|\|\||;|\|/).map((p) => p.trim());
   const first = parts.find((p) => p && !/^cd\s/.test(p) && !/^(export\s+)?[A-Z_][A-Z0-9_]*=\S*$/.test(p)) ?? cmd;
@@ -392,6 +452,8 @@ function describe(turns, split) {
   const steps = [];
   const areas = /* @__PURE__ */ new Set();
   const connectors = /* @__PURE__ */ new Set();
+  const clis = /* @__PURE__ */ new Set();
+  const skills = /* @__PURE__ */ new Set();
   const changed = /* @__PURE__ */ new Set();
   let toolCalls = 0;
   const times = [];
@@ -407,6 +469,9 @@ function describe(turns, split) {
       }
       if (x.tool.startsWith("mcp__"))
         connectors.add(x.tool.split("__")[1].toLowerCase().slice(0, 60));
+      if (x.tool === "Bash" && x.detail) for (const c of clisIn(x.detail)) clis.add(c);
+      const sk = skillOf(x.tool, x.detail);
+      if (sk) skills.add(sk);
       if (x.changed) changed.add(x.changed);
     }
   }
@@ -430,6 +495,8 @@ function describe(turns, split) {
     steps,
     areas: [...areas].slice(0, 20),
     connectors: [...connectors].slice(0, 20),
+    ...clis.size ? { clis: [...clis].slice(0, 20) } : {},
+    ...skills.size ? { skills: [...skills].slice(0, 20) } : {},
     files_changed: [...changed].slice(0, 80),
     outcome: {
       committed: steps.includes("commit"),
