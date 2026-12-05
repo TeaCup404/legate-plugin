@@ -1,6 +1,6 @@
 {
   "name": "legate",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Legate for Codex: when what you ask fits one of your team's Playbooks, offer to hand it to Legate.",
   "author": {
     "name": "Legate"
