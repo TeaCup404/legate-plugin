@@ -1,8 +1,10 @@
 {
   "name": "legate",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Legate for Codex: when what you ask fits one of your team's Playbooks, offer to hand it to Legate.",
-  "author": { "name": "Legate" },
+  "author": {
+    "name": "Legate"
+  },
   "homepage": "https://legatehq.dev",
   "hooks": "./hooks/codex-hooks.json",
   "interface": {

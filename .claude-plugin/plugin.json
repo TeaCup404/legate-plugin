@@ -1,0 +1,27 @@
+{
+  "name": "legate",
+  "displayName": "Legate",
+  "version": "0.6.0",
+  "description": "Hand work to your team's own AI agent in the cloud, and let it find the work your team keeps repeating.",
+  "author": {
+    "name": "Legate",
+    "email": "support@legatehq.dev",
+    "url": "https://legatehq.dev"
+  },
+  "homepage": "https://legatehq.dev",
+  "repository": "https://github.com/TeaCup404/legate-plugin",
+  "privacyPolicyUrl": "https://legatehq.dev/privacy",
+  "keywords": ["delegation", "agents", "team", "playbooks", "cloud-agent"],
+  "userConfig": {
+    "server_url": {
+      "type": "string",
+      "title": "Legate server",
+      "description": "Your team's Legate URL, such as https://legate.legatehq.dev",
+      "default": "https://legate.legatehq.dev",
+      "required": true
+    }
+  },
+  "network": {
+    "hosts": ["legate.legatehq.dev"]
+  }
+}
