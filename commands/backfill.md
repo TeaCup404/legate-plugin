@@ -13,4 +13,4 @@ Run this with the Bash tool (pass the number of days only if the user gave one):
 node "${CLAUDE_PLUGIN_ROOT}/scripts/legate.mjs" backfill $ARGUMENTS
 ```
 
-It sends a redacted summary of each past session, split into jobs, and drafts no Playbooks. Tell the user the result in one or two sentences. If it worked, offer to look for habits now with the Legate connector's `find_habits` tool.
+It sends a redacted summary of each past session, split into jobs, and drafts no Playbooks. Tell the user the result in one or two sentences. If it worked, call the Legate connector's `list_habits` tool and show the top 3 habits in one short line each (what, how often). For each, offer the next step it names; take it with `adopt_habit` only if the user says yes. If none show yet, say Legate will spot them as more sessions arrive.

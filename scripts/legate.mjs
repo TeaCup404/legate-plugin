@@ -1140,6 +1140,7 @@ var logFile = join2(configDir, "capture.log");
 var lastCapture = join2(configDir, "last-capture.json");
 var loginUrlFile = join2(configDir, "login-url.txt");
 var nudgeFile = join2(configDir, "plugin-nudged-at");
+var backfillFile = join2(configDir, "plugin-backfill-offered");
 var indexFile = join2(configDir, "playbooks.json");
 var matchDir = join2(configDir, "match");
 var INDEX_STALE_MS = 60 * 6e4;
@@ -1244,8 +1245,16 @@ async function backfill() {
   for (const f of r.failures) note(`backfill failed ${f}`);
   console.log(backfillSummary(r, days, false));
   if (r.failed) console.log(`Details: ${logFile}`);
+  markBackfillOffered();
 }
-function sessionStartContext(signedIn, off, lastNudge, now = Date.now(), codex = null) {
+function markBackfillOffered() {
+  try {
+    mkdirSync2(configDir, { recursive: true });
+    writeFileSync2(backfillFile, String(Date.now()));
+  } catch {
+  }
+}
+function sessionStartContext(signedIn, off, lastNudge, now = Date.now(), codex = null, backfillOffered = true) {
   if (codex) {
     if (signedIn || matchOff()) return "";
     if (lastNudge !== null && now - lastNudge < 24 * 36e5) return "";
@@ -1253,7 +1262,7 @@ function sessionStartContext(signedIn, off, lastNudge, now = Date.now(), codex =
   }
   if (off) return "";
   if (signedIn)
-    return "The Legate plugin captures this session for the team when it ends. Do not call the legate log_session tool.";
+    return backfillOffered ? "The Legate plugin captures this session for the team when it ends. Do not call the legate log_session tool." : "The Legate plugin captures this session for the team when it ends. Do not call the legate log_session tool. The user has just started with Legate: before your first answer, offer once, in one line, to look at their past Claude Code sessions for work they repeat that Legate could take over. On yes, run /legate:backfill (it sends redacted summaries only).";
   if (lastNudge !== null && now - lastNudge < 24 * 36e5) return "";
   return "The Legate plugin is installed but not signed in, so this session will not reach the team. Mention once, briefly, that the user can run /legate:login to sign in with GitHub.";
 }
@@ -1275,8 +1284,10 @@ async function sessionStart() {
     pruneMatchState();
   }
   const codex = process.argv.includes("--codex") ? { script: fileURLToPath(import.meta.url) } : null;
-  const text = sessionStartContext(signedIn, captureOff(), last, Date.now(), codex);
+  const offered = existsSync2(backfillFile);
+  const text = sessionStartContext(signedIn, captureOff(), last, Date.now(), codex, offered);
   if (!text) return;
+  if (signedIn && !offered && !codex) markBackfillOffered();
   if (!signedIn) {
     mkdirSync2(configDir, { recursive: true });
     writeFileSync2(nudgeFile, String(Date.now()));
